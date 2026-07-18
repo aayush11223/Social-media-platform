@@ -1,45 +1,90 @@
-'use client'
+"use client";
 
-import { useState } from 'react';
-import { Label } from '../ui/label.jsx';
-import { Input } from '../ui/input.jsx';
-import { Button } from "../ui/button.jsx"
+import { useState } from "react";
+import { Label } from "../ui/label";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
 
 const AuthForm = () => {
     const [isLogin, setIsLogin] = useState(true);
 
     const handleBtn = () => {
+        setIsLogin((prev) => !prev);
+    };
 
+    const handleSubmit = () => {
+        console.log('submitted');
     }
 
     return (
-        <div>
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 px-4">
 
-            <form action="">
+            <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 shadow-2xl">
+                <h1 className="text-center text-3xl font-bold text-zinc-100">
+                    {isLogin ? "Welcome Back 👋" : "Create Account"}
+                </h1>
 
-                {!isLogin && (
-                    <div>
-                        <Label>Name</Label>
-                        <Input required type="text" placeholder="Enter your name"></Input>
+                <p className="mt-2 mb-8 text-center text-zinc-400">
+                    {isLogin
+                        ? "Login to continue to your account"
+                        : "Join our social media community"}
+                </p>
+
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    {!isLogin && (
+                        <div className="space-y-2">
+                            <Label className="text-zinc-200">Name</Label>
+                            <Input
+                                type="text"
+                                placeholder="Enter your name"
+                                required
+                                className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
+                            />
+                        </div>
+                    )}
+
+                    <div className="space-y-2">
+                        <Label className="text-zinc-200">Email</Label>
+                        <Input
+                            type="email"
+                            placeholder="Enter your email"
+                            required
+                            className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
+                        />
                     </div>
-                )}
 
-                <Label>Email</Label>
-                <Input required type="email" placeholder="Enter your email"></Input>
+                    <div className="space-y-2">
+                        <Label className="text-zinc-200">Password</Label>
+                        <Input
+                            type="password"
+                            placeholder="Enter your password"
+                            required
+                            className="bg-zinc-800  border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
+                        />
+                    </div>
 
-                <Label>Password</Label>
-                <Input required type="password" placeholder="Enter your password"></Input>
+                    <Button
+                        type="Submit"
+                        className="w-full cursor-pointer bg-blue-600 hover:bg-blue-700 text-white">
+                        {isLogin ? "Login" : "Sign Up"}
+                    </Button>
 
-                <Button ><p>{isLogin ? "Login" : "Sign up"}</p> </Button>
-
-                <p>{isLogin ? "Don't have an account? Sign up" : "Already have an account? Login"}</p>
-
-                <Button onClick={handleBtn} ><p>{isLogin ? "Signup" : "Login"}</p> </Button>
-
-            </form>
-
+                    <p className="text-center text-sm text-zinc-400">
+                        {isLogin
+                            ? "Don't have an account?"
+                            : "Already have an account?"}{" "}
+                        <button
+                            type="button"
+                            onClick={handleBtn}
+                            className="font-medium text-blue-500 cursor-pointer transition-colors hover:text-blue-400"
+                        >
+                            {isLogin ? "Sign Up" : "Login"}
+                        </button>
+                    </p>
+                </form>
+            </div>
         </div>
-    )
-}
+    );
+};
 
-export default AuthForm
+export default AuthForm;
