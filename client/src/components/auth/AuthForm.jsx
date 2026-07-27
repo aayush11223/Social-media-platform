@@ -5,16 +5,31 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 
+import { useAuth } from "@/context/AuthContext";
+
 const AuthForm = () => {
     const [isLogin, setIsLogin] = useState(true);
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        password: ""
+    });
+
+    const { login, register } = useAuth();
 
     const handleBtn = () => {
         setIsLogin((prev) => !prev);
     };
 
-    const handleSubmit = () => {
-        console.log('submitted');
-    }
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (isLogin) {
+            await login(formData);
+        } else {
+            await register(formData);
+        }
+    };
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 px-4">
@@ -38,6 +53,8 @@ const AuthForm = () => {
                                 type="text"
                                 placeholder="Enter your name"
                                 required
+                                value={formData.name}
+                                onChange={(e) => setFormData(e.target.value)}
                                 className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                             />
                         </div>
@@ -49,6 +66,8 @@ const AuthForm = () => {
                             type="email"
                             placeholder="Enter your email"
                             required
+                            value={formData.email}
+                            onChange={(e) => setFormData(e.target.value)}
                             className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                         />
                     </div>
@@ -59,6 +78,8 @@ const AuthForm = () => {
                             type="password"
                             placeholder="Enter your password"
                             required
+                            value={formData.password}
+                            onChange={(e) => setFormData(e.target.value)}
                             className="bg-zinc-800  border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                         />
                     </div>
