@@ -21,6 +21,8 @@ const AuthForm = () => {
     });
 
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
     const { login, register } = useAuth();
 
     const handleBtn = () => {
@@ -30,15 +32,25 @@ const AuthForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+        setSuccess("");
 
         try {
             if (isLogin) {
                 await login(formData);
+                router.push("/home");
             } else {
                 await register(formData);
-            }
 
-            router.push("/home");
+                setIsLogin(true);
+
+                setFormData({
+                    name: "",
+                    email: "",
+                    password: "",
+                });
+
+                setSuccess("Registration successful. Please login.");
+            }
 
         } catch (err) {
             setError("Invalid email or password");
@@ -107,6 +119,12 @@ const AuthForm = () => {
                     {error && (
                         <p className="text-center text-sm text-red-500">
                             {error}
+                        </p>
+                    )}
+
+                    {success && (
+                        <p className="text-green-500 text-center">
+                            {success}
                         </p>
                     )}
 

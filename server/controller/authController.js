@@ -3,7 +3,7 @@ import User from "../models/userModel.js";
 import { generateToken } from "../utils/generateToken.js";
 
 // Register User
-export const registerUser = async (req, res) => {
+export const registerUser = async (req, res, next) => {
     try {
         const { name, email, password } = req.body;
 
@@ -34,22 +34,9 @@ export const registerUser = async (req, res) => {
             password: hashedPassword,
         });
 
-        // Generate JWT
-        const token = generateToken(user._id);
-
         // Send response (without password)
         res.status(201).json({
-            message: "User registered successfully.",
-            token,
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                avatar: user.avatar,
-                bio: user.bio,
-                followers: user.followers,
-                following: user.following,
-            },
+            message: "User registered successfully. Please login.",
         });
 
     } catch (error) {
@@ -58,7 +45,7 @@ export const registerUser = async (req, res) => {
 };
 
 // Login User
-export const loginUser = async (req, res) => {
+export const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
@@ -104,7 +91,7 @@ export const loginUser = async (req, res) => {
 };
 
 //get current user
-export const getCurrentUser = async (req, res) => {
+export const getCurrentUser = async (req, res, next) => {
     try {
         res.status(200).json(req.user);
     } catch (error) {
