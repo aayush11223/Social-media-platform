@@ -7,7 +7,12 @@ import { Button } from "../ui/button";
 
 import { useAuth } from "@/context/AuthContext";
 
+import { useRouter } from "next/navigation";
+
 const AuthForm = () => {
+
+    const router = useRouter();
+
     const [isLogin, setIsLogin] = useState(true);
     const [formData, setFormData] = useState({
         name: "",
@@ -15,6 +20,7 @@ const AuthForm = () => {
         password: ""
     });
 
+    const [error, setError] = useState("");
     const { login, register } = useAuth();
 
     const handleBtn = () => {
@@ -23,11 +29,19 @@ const AuthForm = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError("");
 
-        if (isLogin) {
-            await login(formData);
-        } else {
-            await register(formData);
+        try {
+            if (isLogin) {
+                await login(formData);
+            } else {
+                await register(formData);
+            }
+
+            router.push("/home");
+
+        } catch (err) {
+            setError("Invalid email or password");
         }
     };
 
@@ -54,7 +68,7 @@ const AuthForm = () => {
                                 placeholder="Enter your name"
                                 required
                                 value={formData.name}
-                                onChange={(e) => setFormData(e.target.value)}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                                 className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                             />
                         </div>
@@ -67,7 +81,7 @@ const AuthForm = () => {
                             placeholder="Enter your email"
                             required
                             value={formData.email}
-                            onChange={(e) => setFormData(e.target.value)}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                             className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                         />
                     </div>
@@ -79,7 +93,7 @@ const AuthForm = () => {
                             placeholder="Enter your password"
                             required
                             value={formData.password}
-                            onChange={(e) => setFormData(e.target.value)}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
                             className="bg-zinc-800  border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                         />
                     </div>
@@ -89,6 +103,12 @@ const AuthForm = () => {
                         className="w-full cursor-pointer bg-blue-600 hover:bg-blue-700 text-white">
                         {isLogin ? "Login" : "Sign Up"}
                     </Button>
+
+                    {error && (
+                        <p className="text-center text-sm text-red-500">
+                            {error}
+                        </p>
+                    )}
 
                     <p className="text-center text-sm text-zinc-400">
                         {isLogin
