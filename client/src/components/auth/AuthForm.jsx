@@ -53,7 +53,9 @@ const AuthForm = () => {
             }
 
         } catch (err) {
-            setError("Invalid email or password");
+            setError(
+                err.response?.data?.message || "Something went wrong."
+            );
         }
     };
 

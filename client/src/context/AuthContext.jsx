@@ -26,12 +26,14 @@ const AuthProvider = ({ children }) => {
                 const response = await api.get("/auth/me");
 
                 setUser(response.data);
+
             } catch (error) {
                 console.log(error);
 
                 localStorage.removeItem("token");
                 setToken(null);
                 setUser(null);
+
             } finally {
                 setLoading(false);
             }
