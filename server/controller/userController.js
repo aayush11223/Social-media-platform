@@ -24,32 +24,43 @@ export const getUserProfile = async (req, res, next) => {
 
 //Update Profile
 export const updateProfile = async (req, res, next) => {
+
     try {
+
         const user = await User.findById(req.user.id);
 
-        const { name, bio, avatar } = req.body;
 
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found.",
-            });
+        if (req.body.name) {
+            user.name = req.body.name;
         }
 
-        user.name = name || user.name;
-        user.bio = bio || user.bio;
-        user.avatar = avatar || user.avatar;
+
+        if (req.body.bio) {
+            user.bio = req.body.bio;
+        }
+
+
+        if (req.file) {
+            user.avatar = req.file.path;
+        }
+
 
         await user.save();
 
+
         res.status(200).json({
-            message: "Profile updated successfully.",
-            user,
+            message: "Profile updated",
+            user
         });
 
+
     } catch (error) {
+
         next(error);
+
     }
-};
+
+}
 
 //follow users
 export const followUser = async (req, res, next) => {
