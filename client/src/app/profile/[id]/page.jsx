@@ -4,14 +4,19 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
 import api from "@/lib/axios";
+import { useAuth } from "@/context/AuthContext";
+
 import ProfileHeader from "@/components/profile/ProfileHeader";
+import EditProfileModal from "@/components/profile/EditProfileModal";
 
 const ProfilePage = () => {
     const { id } = useParams();
+    const { user } = useAuth();
 
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -41,16 +46,34 @@ const ProfilePage = () => {
 
     if (error) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 px-4 text-center text-red-500">
+            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 text-red-500">
                 {error}
             </div>
         );
     }
 
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 px-4 py-8 md:px-8 md:py-10">
+    const isOwnProfile = user?._id === profile.user._id;
 
-            <ProfileHeader profile={profile} />
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 px-4 py-8 md:px-8">
+
+            <ProfileHeader
+                profile={profile}
+                onEditClick={() => setIsEditOpen(true)}
+            />
+
+            {isOwnProfile && isEditOpen && (
+                <EditProfileModal
+                    profile={profile}
+                    onClose={() => setIsEditOpen(false)}
+                    onProfileUpdate={(updatedUser) =>
+                        setProfile((prev) => ({
+                            ...prev,
+                            user: updatedUser,
+                        }))
+                    }
+                />
+            )}
 
         </div>
     );

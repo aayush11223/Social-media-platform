@@ -42,6 +42,10 @@ const AuthProvider = ({ children }) => {
         fetchCurrentUser();
     }, []);
 
+    const updateUser = (updatedUser) => {
+        setUser(updatedUser);
+    };
+
     const register = async (userData) => {
         try {
             setLoading(true);
@@ -95,9 +99,11 @@ const AuthProvider = ({ children }) => {
                 login,
                 register,
                 logout,
+                updateUser,
             }}
         >
             {children}
+
         </AuthContext.Provider>
     );
 };
