@@ -1,6 +1,6 @@
 import express from "express";
 
-import { protect } from "../middleware/protect.js";
+import protect from "../middleware/protect.js";
 import upload from "../middleware/upload.js";
 
 import {
@@ -14,7 +14,22 @@ import {
 
 const router = express.Router();
 
-router.post("/", protect, upload.single("image"), createPost);
+router.post(
+    "/",
+    protect,
+    (req, res, next) => {
+        upload.single("image")(req, res, (err) => {
+            if (err) {
+                return res.status(500).json({
+                    message: err.message,
+                });
+            }
+
+            next();
+        });
+    },
+    createPost
+);
 
 router.get("/feed", protect, getFeedPosts);
 

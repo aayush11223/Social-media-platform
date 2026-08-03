@@ -5,6 +5,9 @@ import cloudinary from "../config/cloudinary.js";
 export const createPost = async (req, res, next) => {
     try {
 
+        console.log("Body:", req.body);
+        console.log("File:", req.file);
+
         const { caption } = req.body;
 
         if (!req.file) {
@@ -126,6 +129,42 @@ export const likePost = async (req, res, next) => {
         await post.save();
 
         // Return updated post
+        res.status(200).json(post);
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Add comment
+export const addComment = async (req, res, next) => {
+    try {
+
+        // Find the post
+        const post = await Post.findById(req.params.id);
+
+        // Check if post exists
+        if (!post) {
+            return res.status(404).json({
+                message: "Post not found.",
+            });
+        }
+
+        // Get comment text
+        const { text } = req.body;
+
+        // Add comment
+        post.comments.push({
+            user: req.user._id,
+            text,
+        });
+
+        // Save the updated post
+        await post.save();
+
+        // Populate comment user details (optional but useful)
+        await post.populate("comments.user", "name avatar");
+
         res.status(200).json(post);
 
     } catch (error) {
