@@ -1,72 +1,91 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
 
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-} from "@/components/ui/card";
+import PostCard from "@/components/posts/PostCard";
 
 const HomePage = () => {
     const { user, loading } = useAuth();
     const router = useRouter();
 
+    const [posts, setPosts] = useState([]);
+    const [postsLoading, setPostsLoading] = useState(true);
+
+    // Protect Route
     useEffect(() => {
         if (!loading && !user) {
             router.push("/login");
         }
     }, [loading, user, router]);
 
+    // Fetch Feed
+    useEffect(() => {
+        const fetchPosts = async () => {
+            try {
+                const response = await api.get("/posts/feed");
+
+                setPosts(response.data);
+            } catch (error) {
+                console.error("Failed to fetch posts:", error);
+            } finally {
+                setPostsLoading(false);
+            }
+        };
+
+        if (user) {
+            fetchPosts();
+        }
+    }, [user]);
+
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 text-zinc-100">
+            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 text-white">
                 Loading...
             </div>
         );
     }
 
-    if (!user) {
-        return null;
-    }
+    if (!user) return null;
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 px-4 py-10">
+        <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-purple-950 pt-24 pb-10 px-4">
 
-            <div className="mx-auto max-w-4xl">
+            <div className="mx-auto max-w-2xl space-y-6">
 
-                <Card className="border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl">
-
-                    <CardHeader>
-
-                        <CardTitle className="text-3xl text-zinc-100">
-                            Welcome Back 👋
-                        </CardTitle>
-
-                        <CardDescription className="text-zinc-400">
-                            Home dashboard
-                        </CardDescription>
-
-                    </CardHeader>
-
-                    <CardContent>
-
-                        <h2 className="text-lg text-zinc-300">
-                            Logged in as
-                        </h2>
-
-                        <p className="mt-2 text-2xl font-semibold text-blue-400">
+                <div className="mb-8">
+                    <h1 className="mt-2 text-5xl font-extrabold text-white">
+                        Welcome back,
+                        <span className="bg-gradient-to-r from-blue-400 to-violet-500 bg-clip-text text-transparent">
+                            {" "}
                             {user.name}
-                        </p>
+                        </span>
+                    </h1>
 
-                    </CardContent>
+                    <p className="mt-3 text-zinc-400">
+                        Explore your feed, connect with friends, and share your moments.
+                    </p>
+                </div>
 
-                </Card>
+                {postsLoading ? (
+                    <div className="text-center text-zinc-400">
+                        Loading posts...
+                    </div>
+                ) : posts.length === 0 ? (
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-8 text-center text-zinc-400">
+                        No posts yet.
+                    </div>
+                ) : (
+                    posts.map((post) => (
+                        <PostCard
+                            key={post._id}
+                            post={post}
+                        />
+                    ))
+                )}
 
             </div>
 
